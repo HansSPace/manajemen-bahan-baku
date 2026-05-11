@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manajemen Bahan Baku</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+      }
+      body {
+        background: #f0f2f5;
+        min-height: 100vh;
+      }
+      .header {
+        background: #1a1a70;
+        padding: 14px 24px;
+      }
+      .header h1 {
+        color: #fff;
+        font-size: 20px;
+      }
+      .header p {
+        color: #aab;
+        font-size: 12px;
+        margin-top: 2px;
+      }
+      .main-tabs {
+        display: flex;
+        background: #fff;
+        border-bottom: 2px solid #ddd;
+        overflow-x: auto;
+      }
+      .main-tab {
+        padding: 10px 18px;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 13px;
+        background: #fff;
+        color: #555;
+        border-bottom: 3px solid transparent;
+        transition: all 0.2s;
+      }
+      .main-tab.active {
+        color: #fff;
+        border-bottom-color: var(--c);
+      }
+      .content {
+        padding: 20px;
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      .sub-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+      .sub-tab {
+        padding: 8px 18px;
+        border-radius: 20px;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 13px;
+        background: #e8e8f0;
+        color: #444;
+        transition: all 0.2s;
+      }
+      .sub-tab.active {
+        background: #1a1a70;
+        color: #fff;
+      }
+      .card {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        margin-bottom: 20px;
+      }
+      .card-header {
+        padding: 10px 18px;
+        font-weight: bold;
+        font-size: 15px;
+        color: #fff;
+      }
+      .card-body {
+        padding: 18px;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 24px;
+      }
+      .grid4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .grid5 {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 0;
+      }
+      .kpi {
+        background: #fff;
+        border-radius: 10px;
+        padding: 16px 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      }
+      .kpi .val {
+        font-size: 26px;
+        font-weight: bold;
+      }
+      .kpi .lbl {
+        font-size: 12px;
+        color: #888;
+        margin-top: 2px;
+      }
+      .kpi .ico {
+        font-size: 22px;
+        margin-bottom: 4px;
+      }
+      .form-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .form-row label {
+        font-weight: bold;
+        font-size: 13px;
+        min-width: 185px;
+        white-space: nowrap;
+      }
+      .form-row input,
+      .form-row select {
+        width: 100%;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 5px 10px;
+        font-size: 13px;
+        background: #fffde7;
+      }
+      .sec-header {
+        margin: 14px 0 8px;
+        background: #3456c0;
+        color: #fff;
+        padding: 5px 12px;
+        border-radius: 6px;
+        font-weight: bold;
+        font-size: 13px;
+      }
+      .btn {
+        border: none;
+        border-radius: 8px;
+        padding: 9px 24px;
+        font-weight: bold;
+        font-size: 13px;
+        cursor: pointer;
+        color: #fff;
+      }
+      .btn-green {
+        background: #00b050;
+      }
+      .btn-red {
+        background: #e74c3c;
+      }
+      .btn-orange {
+        background: #e67e22;
+      }
+      .btn-blue {
+        background: #2980b9;
+      }
+      .btn-sm {
+        padding: 3px 10px;
+        font-size: 11px;
+        border-radius: 4px;
+      }
+      .badge {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      th {
+        padding: 8px 10px;
+        text-align: center;
+        white-space: nowrap;
+      }
+      td {
+        padding: 7px 10px;
+        border-bottom: 1px solid #f0f0f0;
+      }
+      tr:nth-child(even) {
+        background: #f8f8f8;
+      }
+      .stok-box {
+        padding: 14px 12px;
+        border-right: 1px solid #f0f0f0;
+        text-align: center;
+      }
+      .progress-bar {
+        background: #f0f0f0;
+        border-radius: 4px;
+        height: 6px;
+        margin-top: 6px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.5s;
+      }
+      .charts-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+      .chart-card {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        padding: 16px;
+      }
+      .chart-title {
+        font-weight: bold;
+        font-size: 13px;
+        color: #1a1a70;
+        border-bottom: 2px solid #1a1a70;
+        padding-bottom: 6px;
+        margin-bottom: 12px;
+      }
+      .notif {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        z-index: 9999;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 14px;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        display: none;
+      }
+      .hidden {
+        display: none;
+      }
+      .jenis-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        background: #f8f9ff;
+        border-radius: 8px;
+        border: 1px solid #e0e0ff;
+        margin-bottom: 16px;
+      }
+      .jenis-bar label {
+        font-weight: bold;
+        font-size: 14px;
+        color: #1a1a70;
+      }
+      .jenis-bar select {
+        border: 2px solid #1a1a70;
+        border-radius: 6px;
+        padding: 5px 12px;
+        font-weight: bold;
+        background: #fffde7;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .rekap-table thead tr {
+        background: #00b050;
+        color: #fff;
+      }
+      .rekap-table td {
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="notif" class="notif"></div>
+
+    <div class="header">
+      <h1>DASHBOARD MANAJEMEN BAHAN BAKU</h1>
+      <p>Penerimaan, Pengeluaran & Pemeriksaan Kualitas Bahan Baku</p>
+    </div>
+
+    <!-- Main Tabs -->
+    <div class="main-tabs" id="mainTabs"></div>
+
+    <div class="content">
+      <!-- Dashboard -->
+      <div id="tab-Dashboard">
+        <div class="sub-tabs">
+          <button class="sub-tab active" onclick="setSubTab('grafik')">
+            📊 Grafik & Ringkasan
+          </button>
+          <button class="sub-tab" onclick="setSubTab('masuk')">
+            📥 Input Penerimaan
+          </button>
+          <button class="sub-tab" onclick="setSubTab('keluar')">
+            📤 Input Pengeluaran
+          </button>
+        </div>
+
+        <!-- GRAFIK -->
+        <div id="sub-grafik">
+          <div class="grid4" id="kpiCards"></div>
+          <div class="card" style="margin-bottom: 20px">
+            <div class="card-header" style="background: #1a1a70">
+              📦 Volume & Stok Per Bahan Baku
+            </div>
+            <div class="grid5" id="stokCards"></div>
+          </div>
+          <div class="charts-grid">
+            <div class="chart-card">
+              <div class="chart-title">📊 Volume Masuk, Keluar & Stok</div>
+              <canvas id="chartVolume" height="220"></canvas>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">📊 Lolos vs Tolak per Bahan</div>
+              <canvas id="chartLolos" height="220"></canvas>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">🥧 Distribusi Volume Masuk</div>
+              <canvas id="chartPieMasuk" height="220"></canvas>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">✅ Status Keseluruhan</div>
+              <canvas id="chartPieSts" height="220"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header" style="background: #1a1a70">
+              REKAP LENGKAP BAHAN BAKU
+            </div>
+            <div style="overflow-x: auto">
+              <table class="rekap-table" id="rekapTable">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Bahan</th>
+                    <th>Satuan</th>
+                    <th>Total Masuk</th>
+                    <th>Total Keluar</th>
+                    <th>Stok Sisa</th>
+                    <th>Data</th>
+                    <th>Lolos</th>
+                    <th>Tolak</th>
+                    <th>% Lolos</th>
+                  </tr>
+                </thead>
+                <tbody id="rekapBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- INPUT MASUK -->
+        <div id="sub-masuk" class="hidden">
+          <div class="card">
+            <div class="card-header" style="background: #00b050">
+              📥 FORM INPUT PENERIMAAN BAHAN BAKU
+            </div>
+            <div class="card-body">
+              <div class="jenis-bar">
+                <label>JENIS BAHAN BAKU :</label>
+                <select id="fJenis" onchange="updateFormKualitas()">
+                  <option value="">-- Pilih Bahan --</option>
+                  <option>Pasir</option>
+                  <option>Semen</option>
+                  <option>Obat</option>
+                  <option>Batu</option>
+                  <option>FlyAsh</option>
+                </select>
+                <span id="jenisBadge" class="badge hidden"></span>
+              </div>
+              <div class="grid2">
+                <div class="form-row">
+                  <label>TANGGAL :</label><input type="date" id="fTgl" />
+                </div>
+                <div class="form-row">
+                  <label>NAMA SUPPLIER :</label
+                  ><input
+                    type="text"
+                    id="fSupplier"
+                    placeholder="Nama supplier"
+                  />
+                </div>
+                <div class="form-row">
+                  <label>NO. SURAT JALAN :</label
+                  ><input
+                    type="text"
+                    id="fNoSJ"
+                    placeholder="No. surat jalan"
+                  />
+                </div>
+                <div class="form-row">
+                  <label>NO. PURCHASE ORDER :</label
+                  ><input type="text" id="fNoPO" placeholder="No. PO" />
+                </div>
+              </div>
+              <div class="sec-header" id="secKuantitas">KUANTITAS</div>
+              <div class="grid2">
+                <div class="form-row">
+                  <label>NETTO SUPPLIER :</label
+                  ><input type="number" id="fNettoSup" placeholder="0" />
+                </div>
+                <div class="form-row">
+                  <label>NETTO JKB :</label
+                  ><input type="number" id="fNettoJKB" placeholder="0" />
+                </div>
+              </div>
+              <div id="formKualitas"></div>
+              <div class="sec-header">STATUS & KETERANGAN</div>
+              <div class="grid2">
+                <div class="form-row">
+                  <label>STATUS :</label>
+                  <select id="fStatus">
+                    <option value="">-- Pilih --</option>
+                    <option>LOLOS</option>
+                    <option>TOLAK</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label>KETERANGAN :</label
+                  ><input type="text" id="fKet" placeholder="Keterangan" />
+                </div>
+              </div>
+              <div style="display: flex; gap: 12px; margin-top: 20px">
+                <button class="btn btn-green" onclick="simpanMasuk()">
+                  💾 SIMPAN
+                </button>
+                <button class="btn btn-red" onclick="resetMasuk()">
+                  🔄 RESET
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INPUT KELUAR -->
+        <div id="sub-keluar" class="hidden">
+          <div class="card">
+            <div class="card-header" style="background: #e67e22">
+              📤 FORM INPUT PENGELUARAN / PENGGUNAAN
+            </div>
+            <div class="card-body">
+              <div
+                class="grid5"
+                id="stokInfoKeluar"
+                style="margin-bottom: 18px; gap: 10px"
+              ></div>
+              <div class="grid2">
+                <div class="form-row">
+                  <label>JENIS BAHAN :</label>
+                  <select id="kJenis">
+                    <option value="">-- Pilih --</option>
+                    <option>Pasir</option>
+                    <option>Semen</option>
+                    <option>Obat</option>
+                    <option>Batu</option>
+                    <option>FlyAsh</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label>TANGGAL :</label><input type="date" id="kTgl" />
+                </div>
+                <div class="form-row">
+                  <label>JUMLAH :</label
+                  ><input type="number" id="kJumlah" placeholder="0" />
+                </div>
+                <div class="form-row">
+                  <label>TUJUAN / PROYEK :</label
+                  ><input
+                    type="text"
+                    id="kTujuan"
+                    placeholder="Nama proyek/tujuan"
+                  />
+                </div>
+                <div class="form-row">
+                  <label>KETERANGAN :</label
+                  ><input type="text" id="kKet" placeholder="Keterangan" />
+                </div>
+              </div>
+              <div style="display: flex; gap: 12px; margin-top: 20px">
+                <button class="btn btn-orange" onclick="simpanKeluar()">
+                  💾 SIMPAN PENGELUARAN
+                </button>
+                <button class="btn btn-red" onclick="resetKeluar()">
+                  🔄 RESET
+                </button>
+              </div>
+              <div id="riwayatKeluar" style="margin-top: 24px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab per bahan -->
+      <div id="tab-Bahan" class="hidden">
+        <div class="card">
+          <div class="card-header" id="bahanHeader">
+            <span id="bahanTitle"></span>
+            <div style="float: right; display: flex; gap: 8px">
+              <button
+                class="btn btn-sm"
+                style="background: #fff; font-size: 12px"
+                id="btnExport"
+                onclick="exportCSV()"
+              >
+                ⬇ Export CSV
+              </button>
+              <button
+                class="btn btn-sm"
+                style="background: rgba(255, 255, 255, 0.2); font-size: 12px"
+                onclick="keMasuk()"
+              >
+                ＋ Input Data
+              </button>
+            </div>
+          </div>
+          <div style="overflow-x: auto">
+            <table>
+              <thead id="bahanHead"></thead>
+              <tbody id="bahanBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const BAHAN = ["Pasir", "Semen", "Obat", "Batu", "FlyAsh"];
+      const SATUAN = {
+        Pasir: "m³",
+        Semen: "sak",
+        Obat: "liter",
+        Batu: "m³",
+        FlyAsh: "ton",
+      };
+      const COLORS = {
+        Pasir: "#e67e22",
+        Semen: "#7f8c8d",
+        Obat: "#2980b9",
+        Batu: "#8e44ad",
+        FlyAsh: "#c0392b",
+      };
+      const CHART_C = ["#e67e22", "#7f8c8d", "#2980b9", "#8e44ad", "#c0392b"];
+      const FIELDS = {
+        Pasir: [
+          { k: "fmStandar", l: "Fine Modulus - Standar" },
+          { k: "fmAktual", l: "Fine Modulus - Aktual" },
+          { k: "klStandar", l: "Kadar Lumpur - Standar" },
+          { k: "klAktual", l: "Kadar Lumpur - Aktual" },
+          { k: "koStandar", l: "Kadar Organik - Standar" },
+          { k: "koAktual", l: "Kadar Organik - Aktual" },
+        ],
+        Batu: [
+          { k: "kepStandar", l: "Kepipihan - Standar" },
+          { k: "kepAktual", l: "Kepipihan - Aktual (%)" },
+          { k: "hsl", l: "Hasil Pemeriksaan" },
+        ],
+        Semen: [{ k: "kondisi", l: "Kondisi Kemasan" }],
+        Obat: [
+          { k: "jenisObat", l: "Jenis Obat" },
+          { k: "satuan", l: "Satuan" },
+        ],
+        FlyAsh: [{ k: "kondisi", l: "Kondisi" }],
+      };
+
+      let DB = { masuk: {}, keluar: {} };
+      let currentBahan = "Pasir";
+      let charts = {};
+
+      // ── API ──────────────────────────────────────────────────────
+      async function api(url, method = "GET", body = null) {
+        const opts = {
+          method,
+          headers: { "Content-Type": "application/json" },
+        };
+        if (body) opts.body = JSON.stringify(body);
+        const res = await fetch(url, opts);
+        return res.json();
+      }
+
+      async function loadData() {
+        DB = await api("/api/data");
+        render();
+      }
+
+      async function simpanMasuk() {
+        const jenis = document.getElementById("fJenis").value;
+        if (!jenis) return notif("Pilih jenis bahan baku!", "#e74c3c");
+        const tgl = document.getElementById("fTgl").value;
+        if (!tgl) return notif("Tanggal wajib diisi!", "#e74c3c");
+        const sup = document.getElementById("fSupplier").value.trim();
+        if (!sup) return notif("Nama Supplier wajib diisi!", "#e74c3c");
+        const ns = document.getElementById("fNettoSup").value;
+        if (!ns) return notif("Netto Supplier wajib diisi!", "#e74c3c");
+
+        const row = {
+          jenis,
+          tanggal: tgl,
+          supplier: sup,
+          noSJ: document.getElementById("fNoSJ").value,
+          noPO: document.getElementById("fNoPO").value,
+          nettoSupplier: parseFloat(ns) || 0,
+          nettoJKB: parseFloat(document.getElementById("fNettoJKB").value) || 0,
+          status: document.getElementById("fStatus").value,
+          keterangan: document.getElementById("fKet").value,
+        };
+
+        (FIELDS[jenis] || []).forEach((f) => {
+          const el = document.getElementById("kf_" + f.k);
+          if (el) row[f.k] = el.value;
+        });
+
+        const res = await api("/api/masuk", "POST", row);
+        if (res.ok) {
+          notif("Data penerimaan berhasil disimpan!", "#00b050");
+          resetMasuk();
+          await loadData();
+        } else notif(res.msg, "#e74c3c");
+      }
+
+      async function hapusMasuk(jenis, id) {
+        if (!confirm("Hapus data ini?")) return;
+        await api(`/api/masuk/${jenis}/${id}`, "DELETE");
+        notif("Data dihapus.", "#2980b9");
+        await loadData();
+      }
+
+      async function simpanKeluar() {
+        const jenis = document.getElementById("kJenis").value;
+        if (!jenis) return notif("Pilih jenis bahan!", "#e74c3c");
+        const tgl = document.getElementById("kTgl").value;
+        if (!tgl) return notif("Tanggal wajib diisi!", "#e74c3c");
+        const jumlah =
+          parseFloat(document.getElementById("kJumlah").value) || 0;
+        if (!jumlah) return notif("Jumlah wajib diisi!", "#e74c3c");
+        const tujuan = document.getElementById("kTujuan").value.trim();
+        if (!tujuan) return notif("Tujuan/proyek wajib diisi!", "#e74c3c");
+
+        const masuk = (DB.masuk[jenis] || []).reduce(
+          (s, r) => s + (r.nettoJKB || 0),
+          0
+        );
+        const keluar = (DB.keluar[jenis] || []).reduce(
+          (s, r) => s + (r.jumlah || 0),
+          0
+        );
+        const stok = masuk - keluar;
+        if (jumlah > stok)
+          return notif(
+            `Stok ${jenis} tidak cukup! Sisa: ${stok.toFixed(2)} ${
+              SATUAN[jenis]
+            }`,
+            "#e74c3c"
+          );
+
+        const res = await api("/api/keluar", "POST", {
+          jenis,
+          tanggal: tgl,
+          jumlah,
+          tujuan,
+          keterangan: document.getElementById("kKet").value,
+        });
+        if (res.ok) {
+          notif("Data pengeluaran berhasil disimpan!", "#00b050");
+          resetKeluar();
+          await loadData();
+        }
+      }
+
+      async function hapusKeluar(jenis, id) {
+        if (!confirm("Hapus data ini?")) return;
+        await api(`/api/keluar/${jenis}/${id}`, "DELETE");
+        notif("Data dihapus.", "#2980b9");
+        await loadData();
+      }
+
+      // ── RENDER ───────────────────────────────────────────────────
+      function rekap() {
+        return BAHAN.map((b) => {
+          const masuk = (DB.masuk[b] || []).reduce(
+            (s, r) => s + (r.nettoJKB || 0),
+            0
+          );
+          const keluar = (DB.keluar[b] || []).reduce(
+            (s, r) => s + (r.jumlah || 0),
+            0
+          );
+          const stok = masuk - keluar;
+          const total = (DB.masuk[b] || []).length;
+          const lolos = (DB.masuk[b] || []).filter(
+            (r) => r.status === "LOLOS"
+          ).length;
+          const tolak = (DB.masuk[b] || []).filter(
+            (r) => r.status === "TOLAK"
+          ).length;
+          const pct = total ? ((lolos / total) * 100).toFixed(1) : "0.0";
+          return { b, masuk, keluar, stok, total, lolos, tolak, pct };
+        });
+      }
+
+      function render() {
+        const rk = rekap();
+        renderKPI(rk);
+        renderStok(rk);
+        renderCharts(rk);
+        renderRekap(rk);
+        renderRiwayatKeluar();
+        renderStokInfo(rk);
+      }
+
+      function renderKPI(rk) {
+        const totalData = rk.reduce((s, r) => s + r.total, 0);
+        const totalMasuk = rk.reduce((s, r) => s + r.masuk, 0);
+        const totalKeluar = rk.reduce((s, r) => s + r.keluar, 0);
+        const totalLolos = rk.reduce((s, r) => s + r.lolos, 0);
+        document.getElementById("kpiCards").innerHTML = [
+          { ico: "📦", val: totalData, lbl: "Total Data Masuk", c: "#1a1a70" },
+          {
+            ico: "⬇️",
+            val: totalMasuk.toFixed(1),
+            lbl: "Total Volume Masuk",
+            c: "#2980b9",
+          },
+          {
+            ico: "⬆️",
+            val: totalKeluar.toFixed(1),
+            lbl: "Total Volume Keluar",
+            c: "#e67e22",
+          },
+          { ico: "✅", val: totalLolos, lbl: "Total LOLOS", c: "#00b050" },
+        ]
+          .map(
+            (k) => `<div class="kpi" style="border-left:5px solid ${k.c}">
+    <div class="ico">${k.ico}</div>
+    <div class="val" style="color:${k.c}">${k.val}</div>
+    <div class="lbl">${k.lbl}</div>
+  </div>`
+          )
+          .join("");
+      }
+
+      function renderStok(rk) {
+        document.getElementById("stokCards").innerHTML = rk
+          .map((r) => {
+            const pct =
+              r.masuk > 0 ? Math.min((r.stok / r.masuk) * 100, 100) : 0;
+            const sc =
+              r.stok <= 0 ? "#e74c3c" : r.stok < 10 ? "#e67e22" : "#00b050";
+            return `<div class="stok-box">
+      <span class="badge" style="background:${
+        COLORS[r.b]
+      };color:#fff;margin-bottom:8px;display:inline-block">${r.b}</span>
+      <div style="font-size:11px;color:#888;margin-bottom:4px">Satuan: ${
+        SATUAN[r.b]
+      }</div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+        <span style="font-size:11px;color:#2980b9">⬇ Masuk</span>
+        <b style="font-size:12px;color:#2980b9">${r.masuk.toFixed(2)}</b>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:11px;color:#e67e22">⬆ Keluar</span>
+        <b style="font-size:12px;color:#e67e22">${r.keluar.toFixed(2)}</b>
+      </div>
+      <div style="border-top:1px solid #eee;padding-top:6px;margin-top:4px">
+        <div style="font-size:11px;color:#555">Stok Sisa</div>
+        <div style="font-size:18px;font-weight:bold;color:${sc}">${r.stok.toFixed(
+              2
+            )}</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${
+              COLORS[r.b]
+            }"></div></div>
+      <div style="font-size:10px;color:#aaa;margin-top:2px">${pct.toFixed(
+        0
+      )}% tersisa</div>
+    </div>`;
+          })
+          .join("");
+      }
+
+      function renderCharts(rk) {
+        const labels = rk.map((r) => r.b);
+        mkBar("chartVolume", labels, [
+          { label: "Masuk", data: rk.map((r) => r.masuk), bg: "#2980b9" },
+          { label: "Keluar", data: rk.map((r) => r.keluar), bg: "#e67e22" },
+          { label: "Stok", data: rk.map((r) => r.stok), bg: "#00b050" },
+        ]);
+        mkBar("chartLolos", labels, [
+          { label: "Lolos", data: rk.map((r) => r.lolos), bg: "#00b050" },
+          { label: "Tolak", data: rk.map((r) => r.tolak), bg: "#e74c3c" },
+        ]);
+        const pie1 = rk.filter((r) => r.masuk > 0);
+        mkPie(
+          "chartPieMasuk",
+          pie1.map((r) => r.b),
+          pie1.map((r) => r.masuk),
+          pie1.map((_, i) => CHART_C[i])
+        );
+        const lolosAll = rk.reduce((s, r) => s + r.lolos, 0);
+        const tolakAll = rk.reduce((s, r) => s + r.tolak, 0);
+        if (lolosAll + tolakAll > 0)
+          mkPie(
+            "chartPieSts",
+            ["LOLOS", "TOLAK"],
+            [lolosAll, tolakAll],
+            ["#00b050", "#e74c3c"]
+          );
+      }
+
+      function mkBar(id, labels, datasets) {
+        if (charts[id]) charts[id].destroy();
+        const ctx = document.getElementById(id);
+        if (!ctx) return;
+        charts[id] = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels,
+            datasets: datasets.map((d) => ({
+              ...d,
+              backgroundColor: d.bg,
+              borderRadius: 4,
+            })),
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { labels: { font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { font: { size: 11 } } },
+              y: { ticks: { font: { size: 11 } } },
+            },
+          },
+        });
+      }
+
+      function mkPie(id, labels, data, bgs) {
+        if (charts[id]) charts[id].destroy();
+        const ctx = document.getElementById(id);
+        if (!ctx) return;
+        charts[id] = new Chart(ctx, {
+          type: "pie",
+          data: { labels, datasets: [{ data, backgroundColor: bgs }] },
+          options: {
+            responsive: true,
+            plugins: { legend: { labels: { font: { size: 11 } } } },
+          },
+        });
+      }
+
+      function renderRekap(rk) {
+        document.getElementById("rekapBody").innerHTML = rk
+          .map((r, i) => {
+            const sc =
+              r.stok <= 0
+                ? "background:#ffd5d5;color:#e74c3c"
+                : r.stok < 10
+                ? "background:#fff3cd;color:#856404"
+                : "background:#c8f0d4;color:#00b050";
+            const pc =
+              parseFloat(r.pct) >= 80
+                ? "background:#c8f0d4"
+                : parseFloat(r.pct) >= 50
+                ? "background:#fff3cd"
+                : "background:#ffd5d5";
+            return `<tr>
+      <td>${i + 1}</td>
+      <td><span class="badge" style="background:${COLORS[r.b]};color:#fff">${
+              r.b
+            }</span></td>
+      <td>${SATUAN[r.b]}</td>
+      <td style="color:#2980b9;font-weight:bold">${r.masuk.toFixed(2)}</td>
+      <td style="color:#e67e22;font-weight:bold">${r.keluar.toFixed(2)}</td>
+      <td><span class="badge" style="${sc}">${r.stok.toFixed(2)}</span></td>
+      <td>${r.total}</td>
+      <td style="color:#00b050;font-weight:bold">${r.lolos}</td>
+      <td style="color:#e74c3c;font-weight:bold">${r.tolak}</td>
+      <td><span class="badge" style="${pc}">${r.pct}%</span></td>
+    </tr>`;
+          })
+          .join("");
+      }
+
+      function renderStokInfo(rk) {
+        document.getElementById("stokInfoKeluar").innerHTML = rk
+          .map((r) => {
+            const stokOk = r.stok > 0;
+            return `<div style="background:${
+              stokOk ? "#f0fff4" : "#ffd5d5"
+            };border:1px solid ${
+              stokOk ? "#00b050" : "#e74c3c"
+            };border-radius:8px;padding:8px 10px;text-align:center">
+      <div style="font-size:11px;font-weight:bold;color:${COLORS[r.b]}">${
+              r.b
+            }</div>
+      <div style="font-size:16px;font-weight:bold;color:${
+        stokOk ? "#00b050" : "#e74c3c"
+      }">${r.stok.toFixed(1)}</div>
+      <div style="font-size:10px;color:#888">${SATUAN[r.b]} tersisa</div>
+    </div>`;
+          })
+          .join("");
+      }
+
+      function renderRiwayatKeluar() {
+        let html =
+          "<div style='font-weight:bold;font-size:14px;color:#1a1a70;border-bottom:2px solid #1a1a70;padding-bottom:6px;margin-bottom:12px'>Riwayat Pengeluaran</div>";
+        let ada = false;
+        BAHAN.forEach((b) => {
+          const rows = DB.keluar[b] || [];
+          if (!rows.length) return;
+          ada = true;
+          const tot = rows.reduce((s, r) => s + (r.jumlah || 0), 0);
+          html += `<div style="margin-bottom:16px">
+      <span class="badge" style="background:${
+        COLORS[b]
+      };color:#fff;margin-bottom:6px;display:inline-block">${b} — Total Keluar: ${tot.toFixed(
+            2
+          )} ${SATUAN[b]}</span>
+      <table><thead><tr style="background:#f0f0f0"><th>No</th><th>Tanggal</th><th>Jumlah</th><th>Tujuan/Proyek</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody>
+      ${rows
+        .map(
+          (r, i) => `<tr><td>${i + 1}</td><td>${
+            r.tanggal
+          }</td><td style="color:#e67e22;font-weight:bold">${r.jumlah} ${
+            SATUAN[b]
+          }</td><td>${r.tujuan || ""}</td><td>${r.keterangan || ""}</td>
+        <td><button class="btn btn-red btn-sm" onclick="hapusKeluar('${b}',${
+            r.id
+          })">Hapus</button></td></tr>`
+        )
+        .join("")}
+      </tbody></table></div>`;
+        });
+        if (!ada)
+          html +=
+            "<div style='color:#bbb;font-size:13px;text-align:center;padding:20px'>Belum ada data pengeluaran</div>";
+        document.getElementById("riwayatKeluar").innerHTML = html;
+      }
+
+      function renderBahanTab(bahan) {
+        currentBahan = bahan;
+        document.getElementById("tab-Dashboard").classList.add("hidden");
+        document.getElementById("tab-Bahan").classList.remove("hidden");
+        const c = COLORS[bahan];
+        document.getElementById("bahanHeader").style.background = c;
+        document.getElementById(
+          "bahanTitle"
+        ).textContent = `PENERIMAAN & PEMERIKSAAN — ${bahan.toUpperCase()}`;
+        document.getElementById("btnExport").style.color = c;
+
+        const fields = FIELDS[bahan] || [];
+        const rows = DB.masuk[bahan] || [];
+        document.getElementById(
+          "bahanHead"
+        ).innerHTML = `<tr style="background:#1a1a70;color:#fff">
+    <th>No</th><th>Tanggal</th><th>Supplier</th><th>No SJ</th><th>No PO</th><th>Netto Sup.</th><th>Netto JKB</th>
+    ${fields.map((f) => `<th>${f.l}</th>`).join("")}
+    <th>Status</th><th>Keterangan</th><th>Aksi</th></tr>`;
+        document.getElementById("bahanBody").innerHTML = rows.length
+          ? rows
+              .map((r, i) => {
+                const sc =
+                  r.status === "LOLOS"
+                    ? "background:#c8f0d4;color:#00b050"
+                    : r.status === "TOLAK"
+                    ? "background:#ffd5d5;color:#e74c3c"
+                    : "background:#eee;color:#666";
+                return `<tr><td>${i + 1}</td><td>${r.tanggal}</td><td>${
+                  r.supplier || ""
+                }</td><td>${r.noSJ || ""}</td><td>${r.noPO || ""}</td>
+          <td>${r.nettoSupplier || 0}</td><td>${r.nettoJKB || 0}</td>
+          ${fields.map((f) => `<td>${r[f.k] || ""}</td>`).join("")}
+          <td><span class="badge" style="${sc}">${r.status || "-"}</span></td>
+          <td>${r.keterangan || ""}</td>
+          <td><button class="btn btn-red btn-sm" onclick="hapusMasuk('${bahan}',${
+                  r.id
+                })">Hapus</button></td></tr>`;
+              })
+              .join("")
+          : `<tr><td colspan="100" style="text-align:center;color:#aaa;padding:30px">Belum ada data penerimaan untuk ${bahan}.</td></tr>`;
+      }
+
+      // ── NAVIGASI ─────────────────────────────────────────────────
+      function buildTabs() {
+        const el = document.getElementById("mainTabs");
+        ["Dashboard", ...BAHAN].forEach((t) => {
+          const btn = document.createElement("button");
+          btn.className = "main-tab" + (t === "Dashboard" ? " active" : "");
+          btn.textContent = t;
+          btn.style.setProperty("--c", COLORS[t] || "#1a1a70");
+          btn.onclick = () => {
+            document
+              .querySelectorAll(".main-tab")
+              .forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            if (t === "Dashboard") {
+              document
+                .getElementById("tab-Dashboard")
+                .classList.remove("hidden");
+              document.getElementById("tab-Bahan").classList.add("hidden");
+            } else {
+              renderBahanTab(t);
+            }
+          };
+          el.appendChild(btn);
+        });
+      }
+
+      let activeSubTab = "grafik";
+      function setSubTab(id) {
+        activeSubTab = id;
+        ["grafik", "masuk", "keluar"].forEach((s) => {
+          document
+            .getElementById("sub-" + s)
+            .classList.toggle("hidden", s !== id);
+        });
+        document.querySelectorAll(".sub-tab").forEach((b, i) => {
+          b.classList.toggle("active", ["grafik", "masuk", "keluar"][i] === id);
+        });
+        if (id === "keluar") renderRiwayatKeluar();
+      }
+
+      function keMasuk() {
+        setSubTab("masuk");
+      }
+
+      // ── FORM HELPERS ─────────────────────────────────────────────
+      function updateFormKualitas() {
+        const jenis = document.getElementById("fJenis").value;
+        const b = document.getElementById("jenisBadge");
+        if (jenis) {
+          b.className = "badge";
+          b.style.background = COLORS[jenis];
+          b.style.color = "#fff";
+          b.textContent = `${jenis} (${SATUAN[jenis]})`;
+          b.classList.remove("hidden");
+        } else b.classList.add("hidden");
+        document.getElementById("secKuantitas").textContent = `KUANTITAS ${
+          jenis ? "(" + SATUAN[jenis] + ")" : ""
+        }`;
+        const fields = FIELDS[jenis] || [];
+        if (!fields.length) {
+          document.getElementById("formKualitas").innerHTML = "";
+          return;
+        }
+        document.getElementById(
+          "formKualitas"
+        ).innerHTML = `<div class="sec-header">PEMERIKSAAN KUALITAS</div>
+     <div class="grid2">${fields
+       .map(
+         (f) =>
+           `<div class="form-row"><label>${f.l} :</label><input type="text" id="kf_${f.k}" placeholder="${f.l}"></div>`
+       )
+       .join("")}</div>`;
+      }
+
+      function resetMasuk() {
+        [
+          "fJenis",
+          "fSupplier",
+          "fNoSJ",
+          "fNoPO",
+          "fNettoSup",
+          "fNettoJKB",
+          "fStatus",
+          "fKet",
+        ].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
+        document.getElementById("fTgl").value = new Date()
+          .toISOString()
+          .split("T")[0];
+        document.getElementById("formKualitas").innerHTML = "";
+        document.getElementById("jenisBadge").classList.add("hidden");
+      }
+
+      function resetKeluar() {
+        ["kJenis", "kJumlah", "kTujuan", "kKet"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
+        document.getElementById("kTgl").value = new Date()
+          .toISOString()
+          .split("T")[0];
+      }
+
+      function exportCSV() {
+        const rows = DB.masuk[currentBahan] || [];
+        if (!rows.length) return notif("Tidak ada data!", "#e74c3c");
+        const fields = FIELDS[currentBahan] || [];
+        const hdr = [
+          "Tanggal",
+          "Supplier",
+          "No SJ",
+          "No PO",
+          "Netto Supplier",
+          "Netto JKB",
+          ...fields.map((f) => f.l),
+          "Status",
+          "Keterangan",
+        ];
+        const csv = [
+          hdr.join(","),
+          ...rows.map((r) =>
+            [
+              r.tanggal,
+              r.supplier,
+              r.noSJ,
+              r.noPO,
+              r.nettoSupplier,
+              r.nettoJKB,
+              ...fields.map((f) => r[f.k] || ""),
+              r.status,
+              r.keterangan,
+            ]
+              .map((v) => `"${v || ""}"`)
+              .join(",")
+          ),
+        ].join("\n");
+        const a = document.createElement("a");
+        a.href = "data:text/csv;charset=utf-8,\uFEFF" + encodeURIComponent(csv);
+        a.download = `${currentBahan}_${
+          new Date().toISOString().split("T")[0]
+        }.csv`;
+        a.click();
+        notif("Export berhasil!", "#00b050");
+      }
+
+      // ── NOTIF ────────────────────────────────────────────────────
+      function notif(msg, bg = "#00b050") {
+        const el = document.getElementById("notif");
+        el.textContent = msg;
+        el.style.background = bg;
+        el.style.display = "block";
+        setTimeout(() => (el.style.display = "none"), 3000);
+      }
+
+      // ── INIT ─────────────────────────────────────────────────────
+      document.getElementById("fTgl").value = new Date()
+        .toISOString()
+        .split("T")[0];
+      document.getElementById("kTgl").value = new Date()
+        .toISOString()
+        .split("T")[0];
+      buildTabs();
+      loadData();
+    </script>
+  </body>
+</html>
